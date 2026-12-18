@@ -19,6 +19,9 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <div class="skip-row">
+      <a class="skip-link" href="#resume-form">Skip to form</a>
+    </div>
     <header class="topbar">
       <a href="#" class="brand">
         <img
@@ -63,7 +66,7 @@
             </button>
           </div>
 
-          <form id="resume-form">
+          <form id="resume-form" tabindex="-1">
             <section class="form-section">
               <h3>
                 <span class="section-number">01</span> Personal information
@@ -353,18 +356,24 @@
             <button
               type="button"
               class="tab active"
+              id="output-tab-json"
               data-format="json"
               role="tab"
               aria-selected="true"
+              aria-controls="output-wrapper"
+              tabindex="0"
             >
               JSON
             </button>
             <button
               type="button"
               class="tab"
+              id="output-tab-text"
               data-format="text"
               role="tab"
               aria-selected="false"
+              aria-controls="output-wrapper"
+              tabindex="-1"
             >
               Plain text
             </button>
@@ -375,7 +384,13 @@
             <span id="output-count">0 fields</span>
           </div>
 
-          <div class="output-wrapper" id="output-wrapper">
+          <div
+            class="output-wrapper"
+            id="output-wrapper"
+            role="tabpanel"
+            aria-labelledby="output-tab-json"
+            tabindex="0"
+          >
             <pre
               class="output-code"
             ><code id="output-content" aria-live="polite"></code></pre>
