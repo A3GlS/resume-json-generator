@@ -309,6 +309,20 @@ function refreshCounters() {
   document.querySelectorAll("textarea[data-counter]").forEach(initCounter);
 }
 
+function updateDateOrder(card) {
+  const start = card.querySelector('[data-key="startDate"]').value.trim();
+  const end = card.querySelector('[data-key="endDate"]');
+  const endYear = end.value.trim();
+  const warning = card.querySelector("[data-date-warning]");
+  const year = /^\d{4}$/;
+  const reversed = year.test(start) && year.test(endYear) && Number(endYear) < Number(start);
+  updateValidationFeedback(
+    end,
+    warning,
+    reversed ? "End year must be the same as or later than the start year." : ""
+  );
+}
+
 function addEntry(sectionName, values = {}) {
   const section = sections[sectionName];
   if (!section) return;
@@ -332,6 +346,14 @@ function addEntry(sectionName, values = {}) {
   });
 
   card.querySelectorAll("textarea[data-counter]").forEach(initCounter);
+
+  const dateWarning = card.querySelector("[data-date-warning]");
+  if (dateWarning) {
+    const end = card.querySelector('[data-key="endDate"]');
+    dateWarning.id = `${end.id}-warning`;
+    end.setAttribute("aria-describedby", dateWarning.id);
+    updateDateOrder(card);
+  }
 
   container.appendChild(fragment);
   return container.lastElementChild;
@@ -716,6 +738,10 @@ document.addEventListener("click", (event) => {
 form.addEventListener("input", (event) => {
   if (event.target.matches("textarea[data-counter]")) {
     updateCounter(event.target);
+  }
+
+  if (event.target.matches('[data-key="startDate"], [data-key="endDate"]')) {
+    updateDateOrder(event.target.closest(".repeat-card"));
   }
 
   scheduleSave();
