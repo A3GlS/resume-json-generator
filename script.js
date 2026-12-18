@@ -751,6 +751,7 @@ function activateFormatTab(selectedTab, moveFocus = false) {
   });
 
   currentFormat = selectedTab.dataset.format;
+  outputWrapper.setAttribute("aria-labelledby", selectedTab.id);
 
   if (moveFocus) {
     selectedTab.focus();
