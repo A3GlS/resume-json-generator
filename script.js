@@ -699,7 +699,8 @@ function clearSavedResume() {
 
 document.querySelectorAll("[data-add]").forEach((button) => {
   button.addEventListener("click", () => {
-    addEntry(button.dataset.add);
+    const card = addEntry(button.dataset.add);
+    card?.querySelector("[data-key]")?.focus();
     scheduleSave();
   });
 });
