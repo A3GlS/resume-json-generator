@@ -8,6 +8,7 @@ const outputContent = document.getElementById("output-content");
 const outputLabel = document.getElementById("output-label");
 const outputCount = document.getElementById("output-count");
 const outputWrapper = document.getElementById("output-wrapper");
+const draftStatus = document.getElementById("draft-status");
 const skillsCount = document.getElementById("skills-count");
 const themeToggle = document.getElementById("theme-toggle");
 const phoneCountrySelect = document.getElementById("phoneCountry");
@@ -29,12 +30,15 @@ const urlFields = [
   },
 ];
 const fullNameInput = document.getElementById("fullName");
+const fullNameError = document.getElementById("full-name-error");
 const emailInput = document.getElementById("email");
+const emailError = document.getElementById("email-error");
 const downloadBtn = document.getElementById("download-btn");
 const copyBtn = document.getElementById("copy-btn");
 
 let currentFormat = "json";
 let saveTimeout;
+let draftStatusTimeout;
 let dynamicFieldCounter = 0;
 
 function applyTheme(theme) {
@@ -181,22 +185,15 @@ function validateUrl(input, errorElement) {
 }
 
 function validateFullName() {
-  const name = fullNameInput.value.trim();
+  const message = /\d/.test(fullNameInput.value) ? "Full name cannot contain numbers" : "";
+  fullNameInput.setCustomValidity(message);
+  updateValidationFeedback(fullNameInput, fullNameError, message);
+}
 
-  if (!name) {
-    fullNameInput.setCustomValidity("");
-    fullNameInput.classList.remove("invalid");
-    return;
-  }
-
-  if (/\d/.test(name)) {
-    fullNameInput.setCustomValidity("Full name cannot contain numbers");
-    fullNameInput.classList.add("invalid");
-    return;
-  }
-
-  fullNameInput.setCustomValidity("");
-  fullNameInput.classList.remove("invalid");
+function validateEmail() {
+  const message = emailInput.validity.typeMismatch ? "Please enter a valid email address." : "";
+  emailInput.setCustomValidity(message);
+  updateValidationFeedback(emailInput, emailError, message);
 }
 
 initPhoneCountrySelect();
@@ -237,9 +234,7 @@ phoneInput.addEventListener("change", () => {
 });
 
 fullNameInput.addEventListener("input", validateFullName);
-emailInput.addEventListener("input", () => {
-  emailInput.setCustomValidity("");
-});
+emailInput.addEventListener("input", validateEmail);
 
 const sections = {
   education: {
@@ -595,19 +590,31 @@ function renderOutput() {
   copyBtn.title = isEmpty ? "Fill in at least one field to copy" : "";
 }
 
+function clearDraftStatus() {
+  clearTimeout(draftStatusTimeout);
+  draftStatus.textContent = "";
+}
+
 function saveToStorage() {
+  clearTimeout(saveTimeout);
+  let message = "Draft saved";
   try {
     const data = collectResume();
     data.phoneCountry = phoneCountrySelect.value;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
     console.error("Could not save resume data:", error);
+    message = "Couldn't save draft";
   }
+  clearDraftStatus();
+  draftStatus.textContent = message;
+  draftStatusTimeout = setTimeout(clearDraftStatus, 3400);
 }
 
 function scheduleSave() {
   renderOutput();
 
+  clearDraftStatus();
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(saveToStorage, 250);
 }
@@ -703,7 +710,7 @@ function restoreResume(resume) {
     }
   });
 
-  emailInput.setCustomValidity("");
+  validateEmail();
   validateFullName();
   validatePhoneNumber();
   urlFields.forEach(({ input, error }) => {
@@ -750,6 +757,15 @@ form.addEventListener("input", (event) => {
   }
 
   scheduleSave();
+});
+
+form.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-set-present]");
+  if (!button) return;
+
+  const endDate = button.closest(".field").querySelector('[data-key="endDate"]');
+  endDate.value = "Present";
+  endDate.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
 document.getElementById("clear-skills-btn").addEventListener("click", () => {
@@ -956,8 +972,9 @@ function resetResume() {
   });
 
   clearTimeout(saveTimeout);
+  clearDraftStatus();
   clearSavedResume();
-  emailInput.setCustomValidity("");
+  validateEmail();
   validateFullName();
   validatePhoneNumber();
   refreshCounters();
