@@ -82,8 +82,10 @@
                     type="text"
                     placeholder="e.g. Alex Morgan"
                     autocomplete="name"
+                    aria-describedby="full-name-error"
                     required
                   />
+                  <p class="field-error" id="full-name-error" aria-live="polite"></p>
                 </div>
                 <div class="field">
                   <label for="email"
@@ -95,8 +97,10 @@
                     type="email"
                     placeholder="alex@example.com"
                     autocomplete="email"
+                    aria-describedby="email-error"
                     required
                   />
+                  <p class="field-error" id="email-error" aria-live="polite"></p>
                 </div>
 
                 <!-- Phone Number -->
