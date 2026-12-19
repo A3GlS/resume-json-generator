@@ -754,6 +754,15 @@ form.addEventListener("input", (event) => {
   scheduleSave();
 });
 
+form.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-set-present]");
+  if (!button) return;
+
+  const endDate = button.closest(".field").querySelector('[data-key="endDate"]');
+  endDate.value = "Present";
+  endDate.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
 document.getElementById("clear-skills-btn").addEventListener("click", () => {
   const skills = form.elements.namedItem("skills");
   skills.value = "";
