@@ -29,7 +29,9 @@ const urlFields = [
   },
 ];
 const fullNameInput = document.getElementById("fullName");
+const fullNameError = document.getElementById("full-name-error");
 const emailInput = document.getElementById("email");
+const emailError = document.getElementById("email-error");
 const downloadBtn = document.getElementById("download-btn");
 const copyBtn = document.getElementById("copy-btn");
 
@@ -182,22 +184,15 @@ function validateUrl(input, errorElement) {
 }
 
 function validateFullName() {
-  const name = fullNameInput.value.trim();
+  const message = /\d/.test(fullNameInput.value) ? "Full name cannot contain numbers" : "";
+  fullNameInput.setCustomValidity(message);
+  updateValidationFeedback(fullNameInput, fullNameError, message);
+}
 
-  if (!name) {
-    fullNameInput.setCustomValidity("");
-    fullNameInput.classList.remove("invalid");
-    return;
-  }
-
-  if (/\d/.test(name)) {
-    fullNameInput.setCustomValidity("Full name cannot contain numbers");
-    fullNameInput.classList.add("invalid");
-    return;
-  }
-
-  fullNameInput.setCustomValidity("");
-  fullNameInput.classList.remove("invalid");
+function validateEmail() {
+  const message = emailInput.validity.typeMismatch ? "Please enter a valid email address." : "";
+  emailInput.setCustomValidity(message);
+  updateValidationFeedback(emailInput, emailError, message);
 }
 
 initPhoneCountrySelect();
@@ -238,9 +233,7 @@ phoneInput.addEventListener("change", () => {
 });
 
 fullNameInput.addEventListener("input", validateFullName);
-emailInput.addEventListener("input", () => {
-  emailInput.setCustomValidity("");
-});
+emailInput.addEventListener("input", validateEmail);
 
 const sections = {
   education: {
@@ -712,7 +705,7 @@ function restoreResume(resume) {
     }
   });
 
-  emailInput.setCustomValidity("");
+  validateEmail();
   validateFullName();
   validatePhoneNumber();
   urlFields.forEach(({ input, error }) => {
@@ -967,7 +960,7 @@ function resetResume() {
   clearTimeout(saveTimeout);
   clearDraftStatus();
   clearSavedResume();
-  emailInput.setCustomValidity("");
+  validateEmail();
   validateFullName();
   validatePhoneNumber();
   refreshCounters();
