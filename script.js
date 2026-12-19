@@ -8,6 +8,7 @@ const outputContent = document.getElementById("output-content");
 const outputLabel = document.getElementById("output-label");
 const outputCount = document.getElementById("output-count");
 const outputWrapper = document.getElementById("output-wrapper");
+const draftStatus = document.getElementById("draft-status");
 const themeToggle = document.getElementById("theme-toggle");
 const phoneCountrySelect = document.getElementById("phoneCountry");
 const phoneInput = document.getElementById("phone");
@@ -34,6 +35,7 @@ const copyBtn = document.getElementById("copy-btn");
 
 let currentFormat = "json";
 let saveTimeout;
+let draftStatusTimeout;
 let dynamicFieldCounter = 0;
 
 function applyTheme(theme) {
@@ -590,19 +592,31 @@ function renderOutput() {
   copyBtn.title = isEmpty ? "Fill in at least one field to copy" : "";
 }
 
+function clearDraftStatus() {
+  clearTimeout(draftStatusTimeout);
+  draftStatus.textContent = "";
+}
+
 function saveToStorage() {
+  clearTimeout(saveTimeout);
+  let message = "Draft saved";
   try {
     const data = collectResume();
     data.phoneCountry = phoneCountrySelect.value;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
     console.error("Could not save resume data:", error);
+    message = "Couldn't save draft";
   }
+  clearDraftStatus();
+  draftStatus.textContent = message;
+  draftStatusTimeout = setTimeout(clearDraftStatus, 3400);
 }
 
 function scheduleSave() {
   renderOutput();
 
+  clearDraftStatus();
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(saveToStorage, 250);
 }
@@ -951,6 +965,7 @@ function resetResume() {
   });
 
   clearTimeout(saveTimeout);
+  clearDraftStatus();
   clearSavedResume();
   emailInput.setCustomValidity("");
   validateFullName();
